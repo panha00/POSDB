@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧾 POS — ការបញ្ជាទិញ</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --text-main: #0f172a;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --border: #e2e8f0;
+            --success: #10b981;
+        }
+
+        body { 
+            font-family: 'Inter', Arial, sans-serif; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+            padding: 30px 20px; 
+            background: var(--bg); 
+            color: var(--text-main);
+            line-height: 1.5;
+        }
+
+        /* Navbar Styling */
+        nav { 
+            display: flex; 
+            align-items: center; 
+            justify-content: space-between;
+            background: var(--white);
+            padding: 12px 24px;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            border: 1px solid var(--border);
+        }
+
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { 
+            text-decoration: none;
+            color: var(--text-muted); 
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-links a:hover { color: var(--primary); }
+        .nav-links a.active { color: var(--primary); font-weight: 600; }
+
+        .user-section { display: flex; align-items: center; gap: 15px; }
+
+        .logout-btn {
+            background: #fff1f2;
+            color: #e11d48;
+            border: 1px solid #fecdd3;
+            padding: 6px 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.85rem;
+            transition: 0.2s;
+        }
+
+        .logout-btn:hover { background: #ffe4e6; }
+
+        /* Header Section */
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+        }
+
+        h1 { margin: 0; font-size: 1.5rem; font-weight: 700; color: var(--text-main); }
+        .count-tag { 
+            background: var(--white);
+            padding: 6px 14px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            color: var(--text-muted); 
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        /* Table Design */
+        .table-container {
+            background: var(--white);
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05);
+            border: 1px solid var(--border);
+        }
+
+        table { width: 100%; border-collapse: collapse; text-align: left; }
+        
+        th { 
+            background: #fcfcfd; 
+            color: var(--text-muted); 
+            padding: 16px 20px; 
+            font-size: 0.75rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.05em;
+            border-bottom: 1px solid var(--border);
+            font-weight: 700;
+        }
+
+        td { padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 0.95rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover { background-color: #f8fafc; }
+
+        /* Professional Badges for Status */
+        .status-badge {
+            padding: 5px 12px;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+        .paid { background: #ecfdf5; color: #065f46; border: 1px solid #a7f3d0; }
+        .open { background: #fffbeb; color: #92400e; border: 1px solid #fde68a; }
+        .cancelled { background: #f8fafc; color: #475569; border: 1px solid var(--border); text-decoration: line-through; }
+        .refunded { background: #f5f3ff; color: #5b21b6; border: 1px solid #ddd6fe; }
+
+        .price-total { color: var(--text-muted); font-size: 0.85rem; text-decoration: line-through; opacity: 0.6; }
+        .price-final { font-weight: 700; color: var(--success); font-size: 1.05rem; }
+        .id-cell { color: var(--text-muted); font-family: monospace; font-size: 0.9rem; }
+        .cashier-name { font-weight: 600; color: var(--text-main); }
+        .item-count {
+            background: #f1f5f9;
+            color: #475569;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <nav>
+        <div class="nav-links">
+            <a href="/sales/products/">📦 Products</a>
+            <a href="/sales/orders/" class="active">📋 Orders</a>
+            <a href="/sales/orders/new/">➕ New Order</a>
+            <a href="/admin/">⚙️ Admin</a>
+        </div>
+        <div class="user-section">
+            <span style="font-weight: 500; font-size: 0.9rem;">👤 {{ request.user.username }}</span>
+            <form method="post" action="/accounts/logout/" style="display:inline">
+                {% csrf_token %}
+                <button type="submit" class="logout-btn">Log Out</button>
+            </form>
+        </div>
+    </nav>
+
+    <div class="header-flex">
+        <h1>🧾 ការបញ្ជាទិញលក់ (Orders)</h1>
+        <span class="count-tag">{{ orders|length }} ការបញ្ជាទិញសរុប</span>
+    </div>
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th># ID</th>
+                    <th>អ្នកគិតលុយ</th>
+                    <th>កាលបរិច្ឆេទ</th>
+                    <th>ស្ថានភាព</th>
+                    <th>តម្លៃដើម</th>
+                    <th>ការទូទាត់ចុងក្រោយ</th>
+                    <th>ចំនួនទំនិញ</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for order in orders %}
+                <tr>
+                    <td class="id-cell">#{{ order.pk }}</td>
+                    <td class="cashier-name">{{ order.cashier }}</td>
+                    <td style="color: var(--text-muted); font-size: 0.85rem;">{{ order.created_at|date:"d M Y, H:i" }}</td>
+                    <td>
+                        <span class="status-badge {{ order.status }}">
+                            {{ order.get_status_display }}
+                        </span>
+                    </td>
+                    <td class="price-total">${{ order.total }}</td>
+                    <td class="price-final">${{ order.final_total }}</td>
+                    <td>
+                        <span class="item-count">
+                            {{ order.items.count }} items
+                        </span>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr>
+                    <td colspan="7" style="text-align:center; padding: 60px; color: var(--text-muted)">
+                        <div style="font-size: 3rem; margin-bottom: 10px;">📂</div>
+                        មិនទាន់មានការបញ្ជាទិញនៅឡើយទេ។
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+</body>
+</html>
